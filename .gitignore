@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+*.egg-info/
+
+# Dataset is NOT committed -- produce it with the loader before `docker compose up`:
+#   python scripts/load_wikipedia_dataset.py
+# Keep the data/ folder (volume-mount target) but ignore its contents.
+/data/*
+!/data/.gitkeep
+
+# Local
+*.log
+.DS_Store
+.pytest_cache/
+
+# Docker volumes are external; nothing to ignore here

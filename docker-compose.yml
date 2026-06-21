@@ -1,0 +1,65 @@
+# Orchestrates the whole system with one command:  docker compose up --build
+#
+#   app        FastAPI server (suggestions, search, trending, metrics)
+#   postgres   primary store (query counts + prefix index)
+#   cache-0..3 four independent Redis nodes = the distributed cache cluster;
+#              the app's consistent-hash ring routes each prefix to one of them
+#
+# Stop with:  docker compose down        (add -v to also wipe the Postgres data)
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: typeahead
+      POSTGRES_PASSWORD: typeahead
+      POSTGRES_DB: typeahead
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U typeahead"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # --- Distributed cache: four separate Redis nodes ---
+  # Each is capped and uses LRU eviction so the cache can't grow unbounded.
+  cache-0:
+    image: redis:7-alpine
+    command: ["redis-server", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+  cache-1:
+    image: redis:7-alpine
+    command: ["redis-server", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+  cache-2:
+    image: redis:7-alpine
+    command: ["redis-server", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+  cache-3:
+    image: redis:7-alpine
+    command: ["redis-server", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      # Mount the dataset from the host (read-only). Produce it first with:
+      #   python scripts/load_wikipedia_dataset.py
+      - ./data:/app/data:ro
+    environment:
+      DATABASE_URL: postgresql://typeahead:typeahead@postgres:5432/typeahead
+      REDIS_NODES: cache-0@cache-0:6379,cache-1@cache-1:6379,cache-2@cache-2:6379,cache-3@cache-3:6379
+      # tune anything else here, e.g. BATCH_SIZE, CACHE_TTL_SECONDS, RECENCY_WEIGHT
+    depends_on:
+      postgres:
+        condition: service_healthy
+      cache-0:
+        condition: service_started
+      cache-1:
+        condition: service_started
+      cache-2:
+        condition: service_started
+      cache-3:
+        condition: service_started
+
+volumes:
+  pgdata:

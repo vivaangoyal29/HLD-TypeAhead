@@ -1,0 +1,2 @@
+# This folder holds data/dataset.csv, which is produced by the loader and is NOT
+# committed. Run `python scripts/load_wikipedia_dataset.py` before `docker compose up`.

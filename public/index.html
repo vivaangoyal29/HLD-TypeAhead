@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Search Typeahead</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="app">
+    <h1>🔍 Search Typeahead</h1>
+    <p class="subtitle">Type to get the top 10 suggestions, ranked by popularity.</p>
+
+    <div class="mode-row">
+      <span>Ranking:</span>
+      <label><input type="radio" name="mode" value="basic" checked /> Basic (all-time count)</label>
+      <label><input type="radio" name="mode" value="trending" /> Recency-aware (trending)</label>
+    </div>
+
+    <div class="search-wrap">
+      <div class="search-box">
+        <input
+          id="search-input"
+          type="text"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="Search for anything… (e.g. iphone, java, best laptop)"
+          aria-label="Search"
+          aria-autocomplete="list"
+          aria-controls="suggestions"
+        />
+        <button id="search-btn">Search</button>
+      </div>
+      <ul id="suggestions" class="suggestions" role="listbox" hidden></ul>
+      <div id="hint" class="hint">↑ ↓ to navigate · Enter to search · Esc to close</div>
+    </div>
+
+    <section id="result" class="result" hidden></section>
+
+    <section class="trending">
+      <div class="trending-head">
+        <h2>🔥 Trending now</h2>
+        <button id="refresh-trending" title="Refresh">⟳</button>
+      </div>
+      <ol id="trending-list" class="trending-list">
+        <li class="muted">No activity yet — submit some searches.</li>
+      </ol>
+    </section>
+
+    <footer class="foot">
+      <a href="/metrics" target="_blank">/metrics</a> ·
+      <span id="latency-badge" class="muted"></span>
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
