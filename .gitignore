@@ -17,4 +17,7 @@ env/
 .DS_Store
 .pytest_cache/
 
+# Report build artifacts (regenerate: python scripts/build_report_pdf.py)
+PROJECT_REPORT.html
+
 # Docker volumes are external; nothing to ignore here

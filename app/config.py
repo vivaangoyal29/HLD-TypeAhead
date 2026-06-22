@@ -35,7 +35,7 @@ DATABASE_URL = os.getenv(
 # on the consistent-hash ring.
 REDIS_NODES = os.getenv(
     "REDIS_NODES",
-    "cache-0@localhost:6379,cache-1@localhost:6380,cache-2@localhost:6381,cache-3@localhost:6382",
+    "cache-0@localhost:6379,cache-1@localhost:6380,cache-2@localhost:6381",
 )
 CACHE_VNODES = _int("CACHE_VNODES", 150)        # virtual nodes per physical node
 CACHE_TTL_SECONDS = _int("CACHE_TTL_SECONDS", 30)  # suggestion entry expiry

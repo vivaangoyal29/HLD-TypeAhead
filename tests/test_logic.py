@@ -19,24 +19,25 @@ from app import trending  # noqa: E402
 
 
 def test_ring_balanced():
-    r = ConsistentHashRing(["cache-0", "cache-1", "cache-2", "cache-3"], 150)
+    r = ConsistentHashRing(["cache-0", "cache-1", "cache-2"], 150)
     c = Counter(r.get_node("basic:" + format(i, "x")) for i in range(120_000))
     shares = [v / 120_000 for v in c.values()]
-    # every node should own a fair-ish share (no skew like the pre-avalanche bug)
-    assert len(c) == 4
-    assert max(shares) < 0.32, shares
-    assert min(shares) > 0.18, shares
+    # every node should own a fair-ish share (~1/3) -- no skew like the
+    # pre-avalanche bug, where one node owned ~45%.
+    assert len(c) == 3
+    assert max(shares) < 0.42, shares
+    assert min(shares) > 0.25, shares
 
 
 def test_ring_minimal_remap_on_add():
-    r = ConsistentHashRing(["cache-0", "cache-1", "cache-2", "cache-3"], 150)
+    r = ConsistentHashRing(["cache-0", "cache-1", "cache-2"], 150)
     keys = ["basic:" + format(i, "x") for i in range(50_000)]
     before = [r.get_node(k) for k in keys]
-    r.add_node("cache-4")
+    r.add_node("cache-3")
     moved = sum(1 for k, b in zip(keys, before) if r.get_node(k) != b)
     frac = moved / len(keys)
-    # consistent hashing: adding the 5th node should remap ~1/5 of keys, not all
-    assert 0.12 < frac < 0.28, frac
+    # consistent hashing: adding the 4th node should remap ~1/4 of keys, not all
+    assert 0.18 < frac < 0.33, frac
 
 
 def test_ring_same_key_same_node():

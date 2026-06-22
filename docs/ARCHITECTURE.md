@@ -4,7 +4,7 @@ This explains every major design choice and its trade-offs — the material to b
 able to defend in the viva.
 
 The system is a small distributed application: a **FastAPI** app server, a
-**PostgreSQL** primary store, and **four Redis** cache nodes, all orchestrated by
+**PostgreSQL** primary store, and **three Redis** cache nodes, all orchestrated by
 **Docker Compose**. Each is a separate container; the app routes cache traffic
 across the Redis nodes using consistent hashing.
 
@@ -22,8 +22,8 @@ across the Redis nodes using consistent hashing.
 
 ## 2. Why these components
 
-- **Why Docker Compose?** The system genuinely has 6 processes (app + Postgres +
-  4 Redis). Running those by hand locally is painful and error-prone; Compose
+- **Why Docker Compose?** The system genuinely has 5 processes (app + Postgres +
+  3 Redis). Running those by hand locally is painful and error-prone; Compose
   brings them all up with one command, on one network, with the right
   dependencies and config. This is exactly the "distributed cache across multiple
   nodes" the assignment asks for, made real instead of simulated.
@@ -132,14 +132,14 @@ node, so a prefix always hits the same Redis instance (affinity, no duplication)
 - **Why not `hash % N`?** Changing the node count with modulo remaps *almost every*
   key → a full cache wipe. With a ring, adding/removing a node only remaps keys in
   the arcs next to that node — **~1/N**. Verified in
-  [`tests/test_logic.py`](../tests/test_logic.py): adding a 5th node remaps ~19%.
+  [`tests/test_logic.py`](../tests/test_logic.py): adding a 4th node remaps ~26%.
 - **Virtual nodes (150/node):** spread each physical node across the ring so load
   is even and no node owns one big arc.
 - **Hash = FNV-1a + murmur3 `fmix32` avalanche.** FNV-1a alone, on the
   near-identical vnode labels (`cache-0#0`, `cache-0#1`, …), produces correlated
   bits → a node's ring points bunch together → badly skewed load (one node owned
   ~45% in an early test). The `fmix32` finalizer scatters them; measured per-node
-  load is then ~23–27% across 4 nodes. This bug-and-fix is worth knowing for the
+  load is then ~31–35% across 3 nodes. This bug-and-fix is worth knowing for the
   viva.
 
 ### Invalidation when rankings change

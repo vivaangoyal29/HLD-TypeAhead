@@ -22,7 +22,7 @@ services:
       timeout: 3s
       retries: 20
 
-  # --- Distributed cache: four separate Redis nodes ---
+  # --- Distributed cache: three separate Redis nodes ---
   # Each is capped and uses LRU eviction so the cache can't grow unbounded.
   cache-0:
     image: redis:7-alpine
@@ -31,9 +31,6 @@ services:
     image: redis:7-alpine
     command: ["redis-server", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
   cache-2:
-    image: redis:7-alpine
-    command: ["redis-server", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
-  cache-3:
     image: redis:7-alpine
     command: ["redis-server", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
 
@@ -47,7 +44,7 @@ services:
       - ./data:/app/data:ro
     environment:
       DATABASE_URL: postgresql://typeahead:typeahead@postgres:5432/typeahead
-      REDIS_NODES: cache-0@cache-0:6379,cache-1@cache-1:6379,cache-2@cache-2:6379,cache-3@cache-3:6379
+      REDIS_NODES: cache-0@cache-0:6379,cache-1@cache-1:6379,cache-2@cache-2:6379
       # tune anything else here, e.g. BATCH_SIZE, CACHE_TTL_SECONDS, RECENCY_WEIGHT
     depends_on:
       postgres:
@@ -57,8 +54,6 @@ services:
       cache-1:
         condition: service_started
       cache-2:
-        condition: service_started
-      cache-3:
         condition: service_started
 
 volumes:

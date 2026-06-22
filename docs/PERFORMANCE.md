@@ -58,14 +58,14 @@ per-node key counts from `/metrics → cache.perNode`:
 | cache-0 | _your value_ |
 | cache-1 | _your value_ |
 | cache-2 | _your value_ |
-| cache-3 | _your value_ |
 
-These should be within a few percent of each other (no hot node). The ring
-balance and minimal-remapping properties are also asserted in
+These should each own roughly a third (no hot node). The ring balance and
+minimal-remapping properties are also asserted in
 [`tests/test_logic.py`](../tests/test_logic.py):
 
 ```
-add 5th node    -> ~19% of keys remapped   (ideal 1/5 = 20%)
+3-node load     -> ~31–35% per node         (ideal 1/3 = 33%)
+add 4th node    -> ~26% of keys remapped     (ideal 1/4 = 25%)
 ```
 A naive `hash % N` would remap ~100% of keys on the same change.
 

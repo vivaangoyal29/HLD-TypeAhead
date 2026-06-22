@@ -77,7 +77,7 @@ How a prefix routes through the consistent-hash ring and whether it's cached.
   "prefix": "app", "mode": "basic", "cacheKey": "basic:app",
   "keyHash": 3020923244, "ownerNode": "cache-0",
   "state": "HIT", "ttlRemainingSeconds": 24,
-  "ring": { "nodes": ["cache-0","cache-1","cache-2","cache-3"], "vnodesPerNode": 150 }
+  "ring": { "nodes": ["cache-0","cache-1","cache-2"], "vnodesPerNode": 150 }
 }
 ```
 ```bash
@@ -99,7 +99,7 @@ counts, and batch write-reduction.
   "store": { "store_reads": 1550, "writes": 3, "queries_written": 102, "rows_loaded": 120000 },
   "batch": { "searchesReceived": 12000, "flushes": 3, "queriesFlushed": 102,
              "writesAvoided": 11898, "reductionFactor": 117.65 },
-  "config": { "cacheNodes": ["cache-0","cache-1","cache-2","cache-3"], "cacheTtlSeconds": 30 }
+  "config": { "cacheNodes": ["cache-0","cache-1","cache-2"], "cacheTtlSeconds": 30 }
 }
 ```
 

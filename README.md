@@ -33,7 +33,7 @@ You need **Docker Desktop** running and **Python 3** (only to fetch the dataset)
 python scripts/load_wikipedia_dataset.py
 ```
 
-**Step 2 — start everything** (app + Postgres + 4 Redis cache nodes):
+**Step 2 — start everything** (app + Postgres + 3 Redis cache nodes):
 
 ```bash
 docker compose up --build
@@ -78,7 +78,7 @@ python tests/test_logic.py        # or: python -m pytest tests
 | Dummy `/search` returning `{ "message": "Searched" }` | [`app/main.py`](app/main.py) |
 | Query-count updates on submit | [`app/batch.py`](app/batch.py) → Postgres UPSERT |
 | Caching for low latency | [`app/cache.py`](app/cache.py) (Redis) |
-| Distributed cache via **consistent hashing** | [`app/hashring.py`](app/hashring.py) + 4 Redis nodes |
+| Distributed cache via **consistent hashing** | [`app/hashring.py`](app/hashring.py) + 3 Redis nodes |
 | Trending searches (recency-aware) | [`app/trending.py`](app/trending.py) + in-SQL decay |
 | Batch writes | [`app/batch.py`](app/batch.py) |
 | Cache routing debug endpoint | `GET /cache/debug` |
@@ -105,11 +105,11 @@ Performance: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
    └───┬───────────┬───────────┬───────────┘     └──────────────┬──────────────────────┘
        │           │           │   miss                          │ one batched UPSERT
        ▼           ▼           ▼                                  ▼
-   ┌────────┐ ┌────────┐ ┌────────┐ ┌────────┐     ┌────────────────────────────────────┐
-   │cache-0 │ │cache-1 │ │cache-2 │ │cache-3 │     │  PostgreSQL (primary store)         │
-   │ Redis  │ │ Redis  │ │ Redis  │ │ Redis  │     │  queries(query PK, count,           │
-   │ TTL+LRU│ │ TTL+LRU│ │ TTL+LRU│ │ TTL+LRU│     │  recent_score, last_seen)           │
-   └────────┘ └────────┘ └────────┘ └────────┘     │  + C-collation prefix index         │
+   ┌────────┐ ┌────────┐ ┌────────┐     ┌────────────────────────────────────┐
+   │cache-0 │ │cache-1 │ │cache-2 │     │  PostgreSQL (primary store)         │
+   │ Redis  │ │ Redis  │ │ Redis  │     │  queries(query PK, count,           │
+   │ TTL+LRU│ │ TTL+LRU│ │ TTL+LRU│     │  recent_score, last_seen)           │
+   └────────┘ └────────┘ └────────┘     │  + C-collation prefix index         │
         ▲ cache miss falls through to Postgres ───►│  + last_seen index (trending)       │
                                                     └────────────────────────────────────┘
         on flush: invalidate affected cache prefixes ◄── batched write
@@ -121,14 +121,14 @@ Every box except the UI is a **separate container** in `docker-compose.yml`.
 
 ## Running without Docker (optional, advanced)
 
-You can run the app directly if you have a local Postgres and 4 Redis instances:
+You can run the app directly if you have a local Postgres and 3 Redis instances:
 
 ```bash
 pip install -r requirements.txt
 python scripts/generate_dataset.py
 # point the app at your services:
 export DATABASE_URL=postgresql://user:pass@localhost:5432/typeahead
-export REDIS_NODES=cache-0@localhost:6379,cache-1@localhost:6380,cache-2@localhost:6381,cache-3@localhost:6382
+export REDIS_NODES=cache-0@localhost:6379,cache-1@localhost:6380,cache-2@localhost:6381
 uvicorn app.main:app --port 8000
 ```
 
@@ -164,7 +164,7 @@ vars in [`docker-compose.yml`](docker-compose.yml):
 
 | Var | Default | Meaning |
 |---|---|---|
-| `REDIS_NODES` | 4 nodes | cache nodes on the hash ring (`id@host:port,...`) |
+| `REDIS_NODES` | 3 nodes | cache nodes on the hash ring (`id@host:port,...`) |
 | `CACHE_TTL_SECONDS` | 30 | suggestion cache entry lifetime |
 | `BATCH_SIZE` | 200 | flush when buffer reaches this many distinct queries |
 | `FLUSH_INTERVAL_SECONDS` | 2 | flush at least this often |
